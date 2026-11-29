@@ -165,12 +165,13 @@ Die Etappen 1 und 2 sowie ein Teil von 5 (Docker, CI, Gateway, Evals) liefern da
 - **Speech-zu-Speech** (Echtzeit-Sprachmodell) als Alternative zur Pipeline
 - **Decision API** testen (Bedeutung noch zu klären)
 - Mehrbenutzerbetrieb mit Anmeldung
+- Satztrainer: nächste Runde im Hintergrund vorladen oder Sätze per Streaming anzeigen, damit die Wartezeit beim Start entfällt (siehe ADR-13)
 
 ## 10. Offene Entscheidungen
 
 | Nr. | Frage | Stand |
 |---|---|---|
-| O-1 | Stack des Tutor-Service: Python (schneller für MVP und Sprache) oder Java mit Spring AI (passt zu den Stellenanforderungen) oder aufgeteilt | offen |
+| O-1 | Stack des Tutor-Service: Python (schneller für MVP und Sprache) oder Java mit Spring AI (passt zu den Stellenanforderungen) oder aufgeteilt | entschieden: Python (FastAPI) |
 | O-2 | Ziel-Cluster für Produktiv: AKS, GKE oder k3s auf einem kleinen Server | offen |
 | O-3 | Anbieter für Sprache zu Text und Text zu Sprache, und ob der AI Hub Audio-Endpunkte anbietet | offen |
 | O-4 | Zeitpunkt der Fehlerhinweise im Gespräch (sofort oder gesammelt) | Voreinstellung siehe FR-7 |

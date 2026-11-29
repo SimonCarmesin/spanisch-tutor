@@ -132,6 +132,100 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/drills": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start Round
+         * @description Erzeugt eine neue Runde. Die Lösungen bleiben auf dem Server.
+         */
+        post: operations["start_round_api_v1_drills_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/drills/{round_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Round
+         * @description Stand einer Runde, zum Fortsetzen nach einem Neustart der App.
+         */
+        get: operations["get_round_api_v1_drills__round_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/drills/{round_id}/items/{item_id}/attempts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Submit Attempt */
+        post: operations["submit_attempt_api_v1_drills__round_id__items__item_id__attempts_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/drills/{round_id}/items/{item_id}/hints": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reveal Hint
+         * @description Gibt die nächste Hilfestufe frei (Hinweis → Satzanfang → Lösung).
+         */
+        post: operations["reveal_hint_api_v1_drills__round_id__items__item_id__hints_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/drills/{round_id}/end": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** End Round */
+        post: operations["end_round_api_v1_drills__round_id__end_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/profile": {
         parameters: {
             query?: never;
@@ -176,6 +270,115 @@ export interface components {
             /** Explanation */
             explanation: string;
         };
+        /** DrillAnswerRequest */
+        DrillAnswerRequest: {
+            /** Answer */
+            answer: string;
+        };
+        /** DrillAttemptResponse */
+        DrillAttemptResponse: {
+            verdict: components["schemas"]["Verdict"];
+            /** Graded By */
+            graded_by: string;
+            /** Corrections */
+            corrections: components["schemas"]["CorrectionOut"][];
+            /** Completed */
+            completed: boolean;
+            /** Attempts Left */
+            attempts_left: number;
+            /** Solution */
+            solution: string | null;
+        };
+        /**
+         * DrillDirection
+         * @description Übersetzungsrichtung im Satztrainer (FR-23).
+         * @enum {string}
+         */
+        DrillDirection: "de_es" | "es_de";
+        /** DrillHintResponse */
+        DrillHintResponse: {
+            /** Level */
+            level: number;
+            /** Hint */
+            hint: string;
+            /** Completed */
+            completed: boolean;
+            /** Solution */
+            solution: string | null;
+        };
+        /**
+         * DrillItemOut
+         * @description Eine Aufgabe aus Sicht des Geräts. Die Lösung fehlt, solange die Aufgabe offen ist.
+         */
+        DrillItemOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Position */
+            position: number;
+            /** Prompt */
+            prompt: string;
+            focus: components["schemas"]["ErrorCategory"];
+            /**
+             * Is Review
+             * @description Wiederholung eines früher geübten Satzes oder Themas
+             */
+            is_review: boolean;
+            /** Hint Level */
+            hint_level: number;
+            /** Hints */
+            hints: string[];
+            /** Attempts */
+            attempts: number;
+            verdict: components["schemas"]["Verdict"] | null;
+            /** Completed */
+            completed: boolean;
+            /** Solution */
+            solution: string | null;
+        };
+        /** DrillItemResultOut */
+        DrillItemResultOut: {
+            /** Position */
+            position: number;
+            /** Prompt */
+            prompt: string;
+            /** Solution */
+            solution: string;
+            verdict: components["schemas"]["Verdict"] | null;
+            /** Hint Level */
+            hint_level: number;
+            /** Points */
+            points: number;
+        };
+        /** DrillRoundResponse */
+        DrillRoundResponse: {
+            /**
+             * Round Id
+             * Format: uuid
+             */
+            round_id: string;
+            direction: components["schemas"]["DrillDirection"];
+            cefr_level: components["schemas"]["CefrLevel"];
+            /** Max Attempts */
+            max_attempts: number;
+            /** Ended */
+            ended: boolean;
+            /** Items */
+            items: components["schemas"]["DrillItemOut"][];
+        };
+        /** DrillSummaryResponse */
+        DrillSummaryResponse: {
+            /** Items */
+            items: components["schemas"]["DrillItemResultOut"][];
+            /** Score */
+            score: number;
+            /** Max Score */
+            max_score: number;
+            /** By Category */
+            by_category: components["schemas"]["CategoryCountOut"][];
+        };
         /**
          * ErrorCategory
          * @description Fehlerkategorien. Die Werte dienen als stabile Schlüssel für Statistiken.
@@ -212,6 +415,14 @@ export interface components {
             title: string;
             /** Description */
             description: string;
+        };
+        /** StartDrillRequest */
+        StartDrillRequest: {
+            /** @default de_es */
+            direction: components["schemas"]["DrillDirection"];
+            /** Size */
+            size?: number | null;
+            cefr_level?: components["schemas"]["CefrLevel"] | null;
         };
         /** StartSessionRequest */
         StartSessionRequest: {
@@ -289,6 +500,12 @@ export interface components {
             /** Context */
             ctx?: Record<string, never>;
         };
+        /**
+         * Verdict
+         * @description Bewertung einer Antwort im Satztrainer.
+         * @enum {string}
+         */
+        Verdict: "correct" | "almost" | "wrong";
     };
     responses: never;
     parameters: never;
@@ -480,6 +697,169 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TranslationResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    start_round_api_v1_drills_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StartDrillRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DrillRoundResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_round_api_v1_drills__round_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                round_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DrillRoundResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    submit_attempt_api_v1_drills__round_id__items__item_id__attempts_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                round_id: string;
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DrillAnswerRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DrillAttemptResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reveal_hint_api_v1_drills__round_id__items__item_id__hints_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                round_id: string;
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DrillHintResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    end_round_api_v1_drills__round_id__end_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                round_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DrillSummaryResponse"];
                 };
             };
             /** @description Validation Error */

@@ -7,6 +7,7 @@ import { ConversationScreen } from "./screens/ConversationScreen";
 import { MapScreen } from "./screens/MapScreen";
 import { PlaceholderScreen } from "./screens/PlaceholderScreen";
 import { SettingsScreen } from "./screens/SettingsScreen";
+import { TrainerScreen } from "./screens/TrainerScreen";
 import { useToken } from "./settings";
 
 type Conversation = StartSessionResponse | ConversationState;
@@ -65,12 +66,7 @@ export function App() {
       />
     );
   } else if (tab === "trainer") {
-    content = (
-      <PlaceholderScreen
-        title="Trainer"
-        text="Hier kommt als Nächstes der Satztrainer: ganze Sätze von Deutsch nach Spanisch und zurück, mit Hilfestufen und deinen eigenen Fehlern als Übungsmaterial."
-      />
-    );
+    content = <TrainerScreen api={api} hasToken={token !== ""} />;
   } else if (tab === "fehler") {
     content = (
       <PlaceholderScreen

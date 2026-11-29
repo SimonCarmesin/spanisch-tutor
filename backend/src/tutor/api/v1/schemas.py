@@ -3,12 +3,13 @@
 import uuid
 from typing import Annotated
 
-from pydantic import BaseModel, ConfigDict, StringConstraints
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
-from tutor.domain import CefrLevel, ErrorCategory
+from tutor.domain import CefrLevel, DrillDirection, ErrorCategory, Verdict
 from tutor.scenarios import FREE_SCENARIO_ID
 
 MAX_USER_TEXT_LENGTH = 1000
+MAX_DRILL_ANSWER_LENGTH = 300  # ein Satz, großzügig bemessen; schützt vor teuren Riesen-Eingaben
 
 
 class ScenarioOut(BaseModel):
@@ -87,3 +88,88 @@ class ProfileOut(BaseModel):
 
 class ProfileUpdate(BaseModel):
     cefr_level: CefrLevel
+
+
+# --- Satztrainer -------------------------------------------------------------------------------
+
+
+class StartDrillRequest(BaseModel):
+    direction: DrillDirection = DrillDirection.DE_ES
+    size: int | None = Field(default=None, ge=1, le=12)
+    cefr_level: CefrLevel | None = None
+
+
+class DrillItemOut(BaseModel):
+    """Eine Aufgabe aus Sicht des Geräts. Die Lösung fehlt, solange die Aufgabe offen ist."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: uuid.UUID
+    position: int
+    prompt: str
+    focus: ErrorCategory
+    is_review: bool = Field(description="Wiederholung eines früher geübten Satzes oder Themas")
+    hint_level: int
+    hints: list[str]
+    attempts: int
+    verdict: Verdict | None
+    completed: bool
+    solution: str | None
+
+
+class DrillRoundResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    round_id: uuid.UUID
+    direction: DrillDirection
+    cefr_level: CefrLevel
+    max_attempts: int
+    ended: bool
+    items: list[DrillItemOut]
+
+
+class DrillAnswerRequest(BaseModel):
+    answer: Annotated[
+        str,
+        StringConstraints(strip_whitespace=True, min_length=1, max_length=MAX_DRILL_ANSWER_LENGTH),
+    ]
+
+
+class DrillAttemptResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    verdict: Verdict
+    graded_by: str  # "rule": ohne Modell geprüft, "model": vom Modell bewertet
+    corrections: list[CorrectionOut]
+    completed: bool
+    attempts_left: int
+    solution: str | None
+
+
+class DrillHintResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    level: int  # 1 = Hinweis, 2 = Satzanfang, 3 = Lösung
+    hint: str
+    completed: bool
+    solution: str | None
+
+
+class DrillItemResultOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    position: int
+    prompt: str
+    solution: str
+    verdict: Verdict | None
+    hint_level: int
+    points: float
+
+
+class DrillSummaryResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    items: list[DrillItemResultOut]
+    score: float
+    max_score: int
+    by_category: list[CategoryCountOut]

@@ -5,7 +5,13 @@ from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from tutor.errors import (
+    ConcurrentAttemptError,
     ConcurrentTurnError,
+    DrillItemCompletedError,
+    DrillItemNotFoundError,
+    DrillRateLimitError,
+    DrillRoundClosedError,
+    DrillRoundNotFoundError,
     LLMOutputError,
     LLMRateLimitError,
     LLMUnavailableError,
@@ -26,6 +32,12 @@ _STATUS_BY_ERROR: dict[type[TutorError], int] = {
     SessionClosedError: status.HTTP_409_CONFLICT,
     TurnLimitReachedError: status.HTTP_409_CONFLICT,
     ConcurrentTurnError: status.HTTP_409_CONFLICT,
+    DrillRoundNotFoundError: status.HTTP_404_NOT_FOUND,
+    DrillItemNotFoundError: status.HTTP_404_NOT_FOUND,
+    DrillRoundClosedError: status.HTTP_409_CONFLICT,
+    DrillItemCompletedError: status.HTTP_409_CONFLICT,
+    ConcurrentAttemptError: status.HTTP_409_CONFLICT,
+    DrillRateLimitError: status.HTTP_429_TOO_MANY_REQUESTS,
     LLMRateLimitError: status.HTTP_429_TOO_MANY_REQUESTS,
     LLMUnavailableError: status.HTTP_502_BAD_GATEWAY,
     LLMOutputError: status.HTTP_502_BAD_GATEWAY,

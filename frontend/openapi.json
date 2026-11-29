@@ -298,6 +298,277 @@
         }
       }
     },
+    "/api/v1/drills": {
+      "post": {
+        "tags": [
+          "drills"
+        ],
+        "summary": "Start Round",
+        "description": "Erzeugt eine neue Runde. Die Lösungen bleiben auf dem Server.",
+        "operationId": "start_round_api_v1_drills_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartDrillRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DrillRoundResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/drills/{round_id}": {
+      "get": {
+        "tags": [
+          "drills"
+        ],
+        "summary": "Get Round",
+        "description": "Stand einer Runde, zum Fortsetzen nach einem Neustart der App.",
+        "operationId": "get_round_api_v1_drills__round_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "round_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Round Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DrillRoundResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/drills/{round_id}/items/{item_id}/attempts": {
+      "post": {
+        "tags": [
+          "drills"
+        ],
+        "summary": "Submit Attempt",
+        "operationId": "submit_attempt_api_v1_drills__round_id__items__item_id__attempts_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "round_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Round Id"
+            }
+          },
+          {
+            "name": "item_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Item Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DrillAnswerRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DrillAttemptResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/drills/{round_id}/items/{item_id}/hints": {
+      "post": {
+        "tags": [
+          "drills"
+        ],
+        "summary": "Reveal Hint",
+        "description": "Gibt die nächste Hilfestufe frei (Hinweis → Satzanfang → Lösung).",
+        "operationId": "reveal_hint_api_v1_drills__round_id__items__item_id__hints_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "round_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Round Id"
+            }
+          },
+          {
+            "name": "item_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Item Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DrillHintResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/drills/{round_id}/end": {
+      "post": {
+        "tags": [
+          "drills"
+        ],
+        "summary": "End Round",
+        "operationId": "end_round_api_v1_drills__round_id__end_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "round_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Round Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DrillSummaryResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/profile": {
       "get": {
         "tags": [
@@ -428,6 +699,311 @@
         ],
         "title": "CorrectionOut"
       },
+      "DrillAnswerRequest": {
+        "properties": {
+          "answer": {
+            "type": "string",
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "Answer"
+          }
+        },
+        "type": "object",
+        "required": [
+          "answer"
+        ],
+        "title": "DrillAnswerRequest"
+      },
+      "DrillAttemptResponse": {
+        "properties": {
+          "verdict": {
+            "$ref": "#/components/schemas/Verdict"
+          },
+          "graded_by": {
+            "type": "string",
+            "title": "Graded By"
+          },
+          "corrections": {
+            "items": {
+              "$ref": "#/components/schemas/CorrectionOut"
+            },
+            "type": "array",
+            "title": "Corrections"
+          },
+          "completed": {
+            "type": "boolean",
+            "title": "Completed"
+          },
+          "attempts_left": {
+            "type": "integer",
+            "title": "Attempts Left"
+          },
+          "solution": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Solution"
+          }
+        },
+        "type": "object",
+        "required": [
+          "verdict",
+          "graded_by",
+          "corrections",
+          "completed",
+          "attempts_left",
+          "solution"
+        ],
+        "title": "DrillAttemptResponse"
+      },
+      "DrillDirection": {
+        "type": "string",
+        "enum": [
+          "de_es",
+          "es_de"
+        ],
+        "title": "DrillDirection",
+        "description": "Übersetzungsrichtung im Satztrainer (FR-23)."
+      },
+      "DrillHintResponse": {
+        "properties": {
+          "level": {
+            "type": "integer",
+            "title": "Level"
+          },
+          "hint": {
+            "type": "string",
+            "title": "Hint"
+          },
+          "completed": {
+            "type": "boolean",
+            "title": "Completed"
+          },
+          "solution": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Solution"
+          }
+        },
+        "type": "object",
+        "required": [
+          "level",
+          "hint",
+          "completed",
+          "solution"
+        ],
+        "title": "DrillHintResponse"
+      },
+      "DrillItemOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "position": {
+            "type": "integer",
+            "title": "Position"
+          },
+          "prompt": {
+            "type": "string",
+            "title": "Prompt"
+          },
+          "focus": {
+            "$ref": "#/components/schemas/ErrorCategory"
+          },
+          "is_review": {
+            "type": "boolean",
+            "title": "Is Review",
+            "description": "Wiederholung eines früher geübten Satzes oder Themas"
+          },
+          "hint_level": {
+            "type": "integer",
+            "title": "Hint Level"
+          },
+          "hints": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Hints"
+          },
+          "attempts": {
+            "type": "integer",
+            "title": "Attempts"
+          },
+          "verdict": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Verdict"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "completed": {
+            "type": "boolean",
+            "title": "Completed"
+          },
+          "solution": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Solution"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "position",
+          "prompt",
+          "focus",
+          "is_review",
+          "hint_level",
+          "hints",
+          "attempts",
+          "verdict",
+          "completed",
+          "solution"
+        ],
+        "title": "DrillItemOut",
+        "description": "Eine Aufgabe aus Sicht des Geräts. Die Lösung fehlt, solange die Aufgabe offen ist."
+      },
+      "DrillItemResultOut": {
+        "properties": {
+          "position": {
+            "type": "integer",
+            "title": "Position"
+          },
+          "prompt": {
+            "type": "string",
+            "title": "Prompt"
+          },
+          "solution": {
+            "type": "string",
+            "title": "Solution"
+          },
+          "verdict": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Verdict"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "hint_level": {
+            "type": "integer",
+            "title": "Hint Level"
+          },
+          "points": {
+            "type": "number",
+            "title": "Points"
+          }
+        },
+        "type": "object",
+        "required": [
+          "position",
+          "prompt",
+          "solution",
+          "verdict",
+          "hint_level",
+          "points"
+        ],
+        "title": "DrillItemResultOut"
+      },
+      "DrillRoundResponse": {
+        "properties": {
+          "round_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Round Id"
+          },
+          "direction": {
+            "$ref": "#/components/schemas/DrillDirection"
+          },
+          "cefr_level": {
+            "$ref": "#/components/schemas/CefrLevel"
+          },
+          "max_attempts": {
+            "type": "integer",
+            "title": "Max Attempts"
+          },
+          "ended": {
+            "type": "boolean",
+            "title": "Ended"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/DrillItemOut"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "round_id",
+          "direction",
+          "cefr_level",
+          "max_attempts",
+          "ended",
+          "items"
+        ],
+        "title": "DrillRoundResponse"
+      },
+      "DrillSummaryResponse": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/DrillItemResultOut"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "score": {
+            "type": "number",
+            "title": "Score"
+          },
+          "max_score": {
+            "type": "integer",
+            "title": "Max Score"
+          },
+          "by_category": {
+            "items": {
+              "$ref": "#/components/schemas/CategoryCountOut"
+            },
+            "type": "array",
+            "title": "By Category"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "score",
+          "max_score",
+          "by_category"
+        ],
+        "title": "DrillSummaryResponse"
+      },
       "ErrorCategory": {
         "type": "string",
         "enum": [
@@ -534,6 +1110,39 @@
           "description"
         ],
         "title": "ScenarioOut"
+      },
+      "StartDrillRequest": {
+        "properties": {
+          "direction": {
+            "$ref": "#/components/schemas/DrillDirection",
+            "default": "de_es"
+          },
+          "size": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 12.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Size"
+          },
+          "cefr_level": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CefrLevel"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "title": "StartDrillRequest"
       },
       "StartSessionRequest": {
         "properties": {
@@ -730,6 +1339,16 @@
           "type"
         ],
         "title": "ValidationError"
+      },
+      "Verdict": {
+        "type": "string",
+        "enum": [
+          "correct",
+          "almost",
+          "wrong"
+        ],
+        "title": "Verdict",
+        "description": "Bewertung einer Antwort im Satztrainer."
       }
     },
     "securitySchemes": {

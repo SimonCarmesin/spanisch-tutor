@@ -55,3 +55,31 @@ class LLMOutputError(LLMError):
     """Das Modell lieferte auch nach einem Wiederholungsversuch keine gültige Ausgabe."""
 
     code = "llm_invalid_output"
+
+
+class DrillRoundNotFoundError(TutorError):
+    code = "drill_round_not_found"
+
+
+class DrillItemNotFoundError(TutorError):
+    code = "drill_item_not_found"
+
+
+class DrillRoundClosedError(TutorError):
+    code = "drill_round_closed"
+
+
+class DrillItemCompletedError(TutorError):
+    """Die Aufgabe ist schon gelöst, aufgelöst oder ohne Versuche."""
+
+    code = "drill_item_completed"
+
+
+class ConcurrentAttemptError(TutorError):
+    code = "concurrent_attempt"
+
+
+class DrillRateLimitError(TutorError):
+    """Kostenschutz: zu viele neue Runden in kurzer Zeit."""
+
+    code = "drill_rate_limited"

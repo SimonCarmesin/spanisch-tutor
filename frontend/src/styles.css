@@ -200,3 +200,68 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .primary-button { background: var(--primary); color: white; margin-top: 12px; }
 .secondary-button { background: var(--surface); color: var(--primary-strong); margin-top: 12px; }
 .summary .primary-button { width: 100%; margin-top: 20px; }
+
+/* ---------- Satztrainer */
+.primary-button.wide { width: 100%; }
+.direction-options { margin-top: 14px; }
+.drill-loading { min-height: 60vh; display: grid; place-content: center; gap: 14px; text-align: center; }
+.drill-skeleton { display: flex; flex-direction: column; gap: 10px; width: min(300px, 80vw); }
+.drill-skeleton span {
+  height: 16px; border-radius: 8px;
+  background: linear-gradient(90deg, var(--primary-soft) 25%, var(--surface) 50%, var(--primary-soft) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+.drill-skeleton span:nth-child(2) { width: 80%; }
+.drill-skeleton span:nth-child(3) { width: 60%; }
+@keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .drill-skeleton span { animation: none; }
+}
+
+.drill-task { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
+.drill-instruction { margin: 0; font-size: 0.85rem; }
+.drill-prompt {
+  margin: 0; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 18px; font-size: 1.25rem; line-height: 1.4;
+}
+.drill-hints { margin: 0; padding: 10px 14px 10px 32px; background: var(--primary-soft); border-radius: 12px; font-size: 0.92rem; }
+.drill-hints li + li { margin-top: 4px; }
+.drill-form { display: flex; flex-direction: column; gap: 10px; }
+.drill-form textarea {
+  resize: none; border: 1px solid var(--border); border-radius: var(--radius); padding: 14px;
+  font: inherit; font-size: 16px; background: var(--surface); color: var(--text);
+}
+.accent-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.accent-row button {
+  min-width: 40px; min-height: 40px; border: 1px solid var(--border); border-radius: 10px;
+  background: var(--surface); color: var(--text); font-size: 1rem;
+}
+.drill-actions { display: flex; gap: 10px; }
+.drill-actions .primary-button, .drill-actions .secondary-button { margin-top: 0; }
+.drill-actions .primary-button { flex: 1; }
+.hint-button { display: inline-flex; align-items: center; gap: 6px; }
+.drill-verdict { border-radius: 12px; padding: 10px 14px; font-size: 0.95rem; }
+.drill-verdict.correct { background: #e3f3ea; color: var(--ok); }
+.drill-verdict.almost { background: #fdf3dc; color: #8a6414; }
+.drill-verdict.wrong { background: #fbe7e5; color: var(--error); }
+.drill-solution { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 16px; }
+.drill-solution p { margin: 4px 0; }
+.drill-solution p:last-child { font-weight: 600; font-size: 1.05rem; }
+
+.drill-results { list-style: none; padding: 0; margin: 8px 0; display: flex; flex-direction: column; gap: 8px; }
+.drill-results li {
+  display: flex; gap: 12px; align-items: flex-start; background: var(--surface);
+  border: 1px solid var(--border); border-radius: 14px; padding: 10px 14px;
+}
+.drill-results li > span:last-child { display: flex; flex-direction: column; gap: 2px; }
+.drill-results small { color: var(--muted); }
+.drill-mark { width: 24px; font-weight: 700; text-align: center; }
+.drill-results .correct .drill-mark { color: var(--ok); }
+.drill-results .almost .drill-mark { color: #8a6414; }
+.drill-results .wrong .drill-mark, .drill-results .open .drill-mark { color: var(--error); }
+.summary .secondary-button { width: 100%; margin-top: 10px; }
+.summary .button-row { flex-direction: column; gap: 0; }
+
+/* Wiederholung einer fälligen Lernkarte (ADR-14) */
+.review-chip { margin-left: 8px; vertical-align: middle; }
