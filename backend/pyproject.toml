@@ -13,6 +13,7 @@ dependencies = [
     "alembic>=1.14",
     "openai>=1.99",
     "structlog>=24.4",
+    "fsrs>=6.3",
 ]
 
 [dependency-groups]
@@ -43,7 +44,7 @@ extend-exclude = ["migrations/versions"]
 select = ["E", "F", "I", "B", "UP", "SIM", "ASYNC", "S", "RUF", "PT"]
 
 [tool.ruff.lint.per-file-ignores]
-"tests/**" = ["S101", "S105", "S106"]
+"tests/**" = ["S101", "S105", "S106", "S311"]  # Zufall in Tests ist nicht sicherheitsrelevant
 "src/tutor/llm/prompts.py" = ["E501"]  # Prompt-Texte bleiben zeilenweise lesbar
 
 [tool.mypy]

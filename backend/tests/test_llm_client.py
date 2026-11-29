@@ -62,6 +62,7 @@ async def build_client() -> AsyncIterator[ClientFactory]:
             api_key="test-key",
             model="tutor",
             translation_model="tutor-translate",
+            grading_model="tutor-grade",
             timeout_seconds=5,
             max_retries=0,
             http_client=DefaultAsyncHttpxClient(transport=httpx2.MockTransport(handler)),

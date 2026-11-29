@@ -43,4 +43,4 @@ In der App unter **Einstellungen** das `TUTOR_API_TOKEN` aus der `.env` eintrage
 
 ## Status
 
-Etappe 1 (Text-Tutor) läuft mit dem AI Hub. Frontend mit Gesprächsbildschirm ist vorgezogen. Als Nächstes: Satztrainer (FR-23 ff.) und Eval-Set. Details im [Plan](docs/ARCHITECTURE.md#6-plan).
+Etappe 1 (Text-Tutor) läuft mit dem AI Hub. Frontend mit Gesprächsbildschirm ist vorgezogen. Der Satztrainer (FR-23, FR-25) läuft im Tab „Trainer“ und stellt Runden adaptiv zusammen: fällige Wiederholungen nach FSRS plus neue Sätze zu schwachen Themen. Als Nächstes: Eval-Set für Korrekturen und Bewertung, danach Fehler-Bildschirm und Fehler-Training (FR-27). Details im [Plan](docs/ARCHITECTURE.md#6-plan).

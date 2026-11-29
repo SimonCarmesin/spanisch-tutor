@@ -9,6 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from tutor.core.config import Settings
 from tutor.llm.client import LLMClient
 from tutor.services.conversation import ConversationService
+from tutor.services.drill import DrillService
 
 
 def get_settings(request: Request) -> Settings:
@@ -51,3 +52,10 @@ def get_conversation_service(
 
 
 ConversationServiceDep = Annotated[ConversationService, Depends(get_conversation_service)]
+
+
+def get_drill_service(session: DbSessionDep, llm: LLMDep, settings: SettingsDep) -> DrillService:
+    return DrillService(session, llm, settings)
+
+
+DrillServiceDep = Annotated[DrillService, Depends(get_drill_service)]

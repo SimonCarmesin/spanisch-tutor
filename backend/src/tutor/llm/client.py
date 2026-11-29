@@ -13,7 +13,7 @@ from pydantic import BaseModel, ValidationError
 
 from tutor.errors import LLMOutputError, LLMRateLimitError, LLMUnavailableError
 from tutor.llm.prompts import wrap_untrusted
-from tutor.llm.schemas import Translation, TutorTurn
+from tutor.llm.schemas import DrillBatch, DrillGrade, Translation, TutorTurn
 
 log = structlog.get_logger()
 
@@ -54,6 +54,10 @@ class LLMClient(Protocol):
 
     async def translate(self, *, system_prompt: str, text: str) -> Translation: ...
 
+    async def generate_drill(self, *, system_prompt: str, request: str) -> DrillBatch: ...
+
+    async def grade_drill(self, *, system_prompt: str, request: str) -> DrillGrade: ...
+
     async def aclose(self) -> None: ...
 
 
@@ -67,10 +71,12 @@ class OpenAICompatibleClient:
         timeout_seconds: float,
         max_retries: int,
         translation_model: str,
+        grading_model: str,
         http_client: DefaultAsyncHttpxClient | None = None,
     ) -> None:
         self._model = model
         self._translation_model = translation_model
+        self._grading_model = grading_model
         self._client = AsyncOpenAI(
             base_url=f"{base_url.rstrip('/')}/v1",
             api_key=api_key,
@@ -98,6 +104,26 @@ class OpenAICompatibleClient:
         # Niedrige Temperatur: Übersetzungen sollen reproduzierbar sein, nicht kreativ
         return await self._structured_call(
             model=self._translation_model, payload=payload, schema=Translation, temperature=0.2
+        )
+
+    async def generate_drill(self, *, system_prompt: str, request: str) -> DrillBatch:
+        payload: list[ChatCompletionMessageParam] = [
+            {"role": "system", "content": system_prompt},
+            {"role": "user", "content": request},
+        ]
+        # Höhere Temperatur: Die Sätze sollen abwechslungsreich sein
+        return await self._structured_call(
+            model=self._model, payload=payload, schema=DrillBatch, temperature=0.9
+        )
+
+    async def grade_drill(self, *, system_prompt: str, request: str) -> DrillGrade:
+        payload: list[ChatCompletionMessageParam] = [
+            {"role": "system", "content": system_prompt},
+            {"role": "user", "content": request},
+        ]
+        # Sehr niedrige Temperatur: Dieselbe Antwort soll dieselbe Bewertung bekommen
+        return await self._structured_call(
+            model=self._grading_model, payload=payload, schema=DrillGrade, temperature=0.1
         )
 
     async def _structured_call[T: BaseModel](

@@ -14,9 +14,17 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from tutor.core.config import Settings
 from tutor.db.base import Base
 from tutor.db.session import create_engine, create_session_factory
-from tutor.domain import ErrorCategory
+from tutor.domain import ErrorCategory, Verdict
 from tutor.llm.client import ChatMessage
-from tutor.llm.schemas import Correction, Keyword, Translation, TutorTurn
+from tutor.llm.schemas import (
+    Correction,
+    DrillBatch,
+    DrillGrade,
+    DrillSentence,
+    Keyword,
+    Translation,
+    TutorTurn,
+)
 from tutor.main import create_app
 
 API_TOKEN = "t" * 32
@@ -50,6 +58,40 @@ def make_translation(
     )
 
 
+def make_sentence(
+    spanish: str = "Ayer fui al mercado.",
+    german: str = "Gestern bin ich auf den Markt gegangen.",
+    *accepted: str,
+    hint: str = "Abgeschlossene Handlung: pretérito indefinido von 'ir'.",
+    focus: ErrorCategory = ErrorCategory.PRETERITO_INDEFINIDO,
+) -> DrillSentence:
+    return DrillSentence(
+        spanish=spanish, german=german, accepted_answers=list(accepted), hint=hint, focus=focus
+    )
+
+
+def make_batch(*sentences: DrillSentence) -> DrillBatch:
+    return DrillBatch(
+        sentences=list(sentences)
+        or [
+            make_sentence("Ayer fui al mercado.", "Gestern bin ich auf den Markt gegangen."),
+            make_sentence(
+                "Me gustaría un café con leche.",
+                "Ich hätte gern einen Milchkaffee.",
+                "Quisiera un café con leche.",
+                hint="Höflicher Wunsch mit 'gustar' im condicional.",
+                focus=ErrorCategory.CONDICIONAL,
+            ),
+        ]
+    )
+
+
+def make_grade(verdict: Verdict = Verdict.WRONG, *corrections: Correction) -> DrillGrade:
+    if verdict is not Verdict.CORRECT and not corrections:
+        corrections = (make_correction(original="Ayer voy al mercado."),)
+    return DrillGrade(verdict=verdict, corrections=list(corrections))
+
+
 class FakeLLM:
     """Ersetzt das Sprachmodell: liefert vorbereitete Antworten, wirft vorbereitete Fehler."""
 
@@ -59,6 +101,10 @@ class FakeLLM:
         self.before_return: Callable[[], Awaitable[None]] | None = None
         self.translation: Translation | Exception = make_translation()
         self.translate_calls: list[tuple[str, str]] = []
+        self.drill_batch: DrillBatch | Exception = make_batch()
+        self.drill_calls: list[tuple[str, str]] = []
+        self.grades: list[DrillGrade | Exception] = [make_grade()]
+        self.grade_calls: list[tuple[str, str]] = []
 
     def script(self, *items: TutorTurn | Exception) -> None:
         """Legt fest, was die nächsten Aufrufe liefern (das letzte Element wiederholt sich)."""
@@ -80,6 +126,19 @@ class FakeLLM:
         if isinstance(self.translation, Exception):
             raise self.translation
         return self.translation
+
+    async def generate_drill(self, *, system_prompt: str, request: str) -> DrillBatch:
+        self.drill_calls.append((system_prompt, request))
+        if isinstance(self.drill_batch, Exception):
+            raise self.drill_batch
+        return self.drill_batch
+
+    async def grade_drill(self, *, system_prompt: str, request: str) -> DrillGrade:
+        self.grade_calls.append((system_prompt, request))
+        item = self.grades.pop(0) if len(self.grades) > 1 else self.grades[0]
+        if isinstance(item, Exception):
+            raise item
+        return item
 
     async def aclose(self) -> None:
         return None

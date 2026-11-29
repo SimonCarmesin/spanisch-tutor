@@ -14,7 +14,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from tutor.core.config import Settings
 from tutor.db.models import ErrorLog, Message, TutorSession
-from tutor.domain import CefrLevel, ErrorCategory, Role
+from tutor.domain import CefrLevel, ErrorCategory, ErrorSource, Role
 from tutor.errors import (
     ConcurrentTurnError,
     MessageNotFoundError,
@@ -165,6 +165,7 @@ class ConversationService:
         self._session.add_all(
             ErrorLog(
                 user_id=user_id,
+                source=ErrorSource.CONVERSATION.value,
                 session_id=session_id,
                 message_id=user_message.id,
                 category=c.category.value,

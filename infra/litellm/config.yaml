@@ -15,6 +15,13 @@ model_list:
       api_base: os.environ/AI_HUB_BASE_URL
       api_key: os.environ/AI_HUB_API_KEY
 
+  # Bewertung im Satztrainer: kurze, strenge Aufgabe, eigenes Limit und eigenes Eval möglich
+  - model_name: tutor-grade
+    litellm_params:
+      model: openai/gemini-3.5-flash
+      api_base: os.environ/AI_HUB_BASE_URL
+      api_key: os.environ/AI_HUB_API_KEY
+
 general_settings:
   master_key: os.environ/LITELLM_MASTER_KEY
 
